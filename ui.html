@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ad Modifier</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f5;
+    --border: #e0e0e0;
+    --accent: #0D99FF;
+    --accent-hover: #0B7ED4;
+    --text: #111111;
+    --muted: #6b7280;
+    --success: #16a34a;
+    --error: #dc2626;
+    --warn: #d97706;
+    --radius: 6px;
+    --font: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--bg);
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── Layout ── */
+  .section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section:last-child { border-bottom: none; }
+
+  .section-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--text);
+    color: white;
+  }
+  .header-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .header-badge {
+    font-size: 10px;
+    background: var(--accent);
+    color: white;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+
+  /* ── Inputs ── */
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    font-size: 12px;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+
+  .field + .field { margin-top: 10px; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s, opacity 0.15s;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:not(:disabled):hover { background: var(--accent-hover); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+  .btn-secondary:not(:disabled):hover { background: #ebebeb; }
+
+  .btn-success {
+    background: var(--success);
+    color: white;
+    width: 100%;
+  }
+  .btn-success:not(:disabled):hover { background: #15803d; }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 11px;
+    width: auto;
+  }
+
+  /* ── Status messages ── */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  .status.success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+  .status.error   { background: #fef2f2; color: var(--error);   border: 1px solid #fecaca; }
+  .status.info    { background: #eff6ff; color: #1d4ed8;        border: 1px solid #bfdbfe; }
+  .status.warn    { background: #fffbeb; color: var(--warn);    border: 1px solid #fde68a; }
+
+  /* ── Frame info ── */
+  .frame-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .frame-icon { font-size: 16px; }
+  .frame-name { font-weight: 600; flex: 1; }
+  .frame-meta { color: var(--muted); }
+
+  /* ── Copy preview ── */
+  .preview-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .preview-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .preview-text {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .preview-text b { font-weight: 700; }
+
+  /* ── Layer list ── */
+  .layer-list {
+    max-height: 90px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .layer-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .layer-item:last-child { border-bottom: none; }
+  .layer-role {
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .role-headline  { background: #dbeafe; color: #1d4ed8; }
+  .role-sub       { background: #dcfce7; color: #15803d; }
+  .role-cta       { background: #fef3c7; color: #92400e; }
+  .role-other     { background: #f3f4f6; color: #6b7280; }
+  .layer-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  /* ── Spinner ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  .spinner-dark {
+    border-color: rgba(0,0,0,0.15);
+    border-top-color: var(--accent);
+  }
+
+  /* ── Step indicator ── */
+  .steps {
+    display: flex;
+    gap: 0;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .step {
+    flex: 1;
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    cursor: default;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .step.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .step.done {
+    color: var(--success);
+    border-bottom-color: var(--success);
+  }
+
+  /* ── Scrollable container ── */
+  .scroll-container {
+    max-height: calc(680px - 88px);
+    overflow-y: auto;
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 10px 0;
+  }
+
+  /* ── Editable copy fields ── */
+  .copy-field textarea {
+    border: 1px dashed var(--border);
+    background: white;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .copy-field textarea:focus {
+    border-color: var(--accent);
+    border-style: solid;
+  }
+
+  /* ── Audience badge ── */
+  .audience-badge {
+    display: inline-block;
+    background: #1e40af;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 100px;
+    margin-bottom: 6px;
+  }
+
+  /* ── Variant cards ── */
+  .variant-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    background: var(--bg);
+  }
+  .variant-card-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .variant-badge {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--accent);
+    color: white;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .variant-angle {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .variant-copy { font-size: 11px; line-height: 1.5; color: var(--text); }
+  .variant-line.headline { font-weight: 500; margin-bottom: 2px; }
+  .variant-line.sub { color: var(--muted); margin-bottom: 2px; }
+  .variant-cta { font-size: 10px; font-weight: 600; color: var(--accent); }
+
+  /* ── Hidden ── */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────────────────── -->
+<div class="header">
+  <span class="header-title">✦ Ad Modifier</span>
+  <span class="header-badge">by Outlier</span>
+</div>
+
+<!-- ── Steps ──────────────────────────────────────────────────────────────── -->
+<div class="steps">
+  <div class="step active" id="step1-tab">1 · Frame</div>
+  <div class="step" id="step2-tab">2 · Target</div>
+  <div class="step" id="step3-tab">3 · Generate</div>
+  <div class="step" id="step4-tab">4 · Apply</div>
+</div>
+
+<!-- ── Scroll container ───────────────────────────────────────────────────── -->
+<div class="scroll-container">
+
+  <!-- ── STEP 1: API Key + Frame ─────────────────────────────────────────── -->
+  <div id="panel-1">
+
+    <!-- API Key -->
+    <div class="section">
+      <div class="section-title">Claude API Key</div>
+      <input
+        type="password"
+        id="apiKey"
+        placeholder="sk-ant-api03-…"
+        autocomplete="off"
+      />
+      <div id="keyStatus" class="hidden"></div>
+    </div>
+
+    <!-- Frame Selection -->
+    <div class="section">
+      <div class="section-title">Base Creative</div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px; line-height:1.5;">
+        Select a frame in Figma, then click below to load it.
+      </p>
+      <button class="btn btn-secondary" id="readFrameBtn">
+        ◎ &nbsp;Read Selected Frame
+      </button>
+
+      <div id="frameStatus" class="hidden"></div>
+
+      <div id="frameInfo" class="hidden" style="margin-top:8px;">
+        <div class="frame-info">
+          <span class="frame-icon">▣</span>
+          <span class="frame-name" id="frameName">—</span>
+          <span class="frame-meta" id="frameMeta">—</span>
+        </div>
+        <div style="margin-top:6px;">
+          <div class="section-title" style="margin-bottom:4px;">Detected Text Layers</div>
+          <div class="layer-list" id="layerList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="btn btn-primary" id="toStep2Btn" disabled>
+        Continue →
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ── STEP 2: Target Group ────────────────────────────────────────────── -->
+  <div id="panel-2" class="hidden">
+
+    <div class="section">
+      <div class="section-title">Target Group</div>
+
+      <div class="field">
+        <label>Primary Audience *</label>
+        <input
+          id="tgPrimary"
+          type="text"
+          placeholder="e.g. ML Engineers, Radiologists, Hindi Linguists"
+        />
+      </div>
+
+      <div class="field">
+        <label>Secondary Skill (optional)</label>
+        <input
+          id="tgSecondary"
+          type="text"
+          placeholder="e.g. PyTorch, Snowflake, Python"
+        />
+      </div>
+
+      <div class="field field-row">
+        <div>
+          <label>Region (optional)</label>
+          <input id="tgRegion" type="text" placeholder="e.g. India, US" />
+        </div>
+        <div>
+          <label>Experience</label>
+          <select id="tgExperience">
+            <option value="">Any level</option>
+            <option value="0-2 years">0–2 years</option>
+            <option value="3-5 years">3–5 years</option>
+            <option value="5+ years">5+ years</option>
+            <option value="10+ years">10+ years</option>
+            <option value="senior">Senior / Lead</option>
+            <option value="phd">PhD / Research</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Additional Context (optional)</label>
+        <textarea
+          id="tgContext"
+          placeholder="e.g. Focus on flexible remote earnings, highlight $30/hr, mention AI training projects"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="backTo1Btn" style="width:auto; padding:8px 14px;">
+          ← Back
+        </button>
+        <button class="btn btn-primary" id="toStep3Btn" style="flex:1;">
+          Continue →
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── STEP 3: Generate Copy ───────────────────────────────────────────── -->
+  <div id="panel-3" class="hidden">
+
+    <div class="section">
+      <div class="section-title">Generated Copy</div>
+
+      <div id="generatePlaceholder">
+        <p style="font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:8px;">
+          Claude will analyze your base creative's text layers and generate
+          personalized ad copy for your target group.
+        </p>
+        <button class="btn btn-primary" id="generateBtn">
+          ✦ &nbsp;Generate with Claude
+        </button>
+        <div id="generateStatus" class="hidden"></div>
+      </div>
+
+      <div id="copyPreview" class="hidden">
+        <div class="audience-badge" id="audienceBadge">—</div>
+        <div id="variantCards" style="margin-top:8px;"></div>
+        <div class="divider"></div>
+        <div style="font-size:10px; color:var(--muted); line-height:1.5; margin-bottom:6px;">
+          3 A/B variants — all will be pasted side by side for testing.
+        </div>
+        <button class="btn btn-secondary btn-sm" id="regenBtn" style="margin-top:0; width:auto;">
+          ↺ &nbsp;Regenerate
+        </button>
+      </div>
+    </div>
+
+    <div class="section" id="step3Nav">
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="backTo2Btn" style="width:auto; padding:8px 14px;">
+          ← Back
+        </button>
+        <button class="btn btn-primary" id="toStep4Btn" style="flex:1;" disabled>
+          Continue →
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── STEP 4: Apply ───────────────────────────────────────────────────── -->
+  <div id="panel-4" class="hidden">
+
+    <div class="section">
+      <div class="section-title">Apply to Figma</div>
+
+      <div id="applyPreviewBlock" class="preview-block" style="margin-bottom:10px;">
+        <div class="preview-label">Audience</div>
+        <div class="preview-text" id="finalAudience">—</div>
+        <div class="divider"></div>
+        <div id="finalVariantsSummary"></div>
+      </div>
+
+      <p style="font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:10px;">
+        This will <strong>duplicate</strong> your base frame and place the
+        modified creative right next to it — your original is never changed.
+      </p>
+
+      <button class="btn btn-success" id="applyBtn">
+        ✓ &nbsp;Paste to Figma
+      </button>
+      <div id="applyStatus" class="hidden"></div>
+    </div>
+
+    <div class="section">
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="backTo3Btn" style="width:auto; padding:8px 14px;">
+          ← Back
+        </button>
+        <button class="btn btn-secondary" id="startOverBtn" style="flex:1;">
+          ↺ &nbsp;Start Over
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end scroll-container -->
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────────
+let frameTree = null;          // raw extracted frame tree from plugin
+let textLayers = [];           // flat list of TEXT nodes
+let layerRoles = {};           // { nodeId → 'headline'|'sub'|'cta'|'other' }
+let generatedCopy = null;      // kept for backward compat (first variant)
+let generatedVariants = [];    // array of 3 variant objects
+let currentStep = 1;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Persistence
+// ─────────────────────────────────────────────────────────────────────────────
+function loadSaved() {
+  // Key is loaded via figma.clientStorage — see load-key message handler below
+}
+
+document.getElementById("apiKey").addEventListener("input", () => {
+  const k = document.getElementById("apiKey").value.trim();
+  if (!k) return;
+  postToPlugin({ type: "save-key", key: k });
+  showStatus("keyStatus", "success", "✓ Saved");
+  setTimeout(() => hide("keyStatus"), 1500);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Steps
+// ─────────────────────────────────────────────────────────────────────────────
+function goToStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const panel = document.getElementById("panel-" + i);
+    const tab   = document.getElementById("step" + i + "-tab");
+    panel.classList.toggle("hidden", i !== n);
+    tab.classList.remove("active", "done");
+    if (i === n) tab.classList.add("active");
+    else if (i < n) tab.classList.add("done");
+  }
+  currentStep = n;
+}
+
+document.getElementById("toStep2Btn").addEventListener("click", () => goToStep(2));
+document.getElementById("backTo1Btn").addEventListener("click", () => goToStep(1));
+document.getElementById("toStep3Btn").addEventListener("click", () => goToStep(3));
+document.getElementById("backTo2Btn").addEventListener("click", () => goToStep(2));
+document.getElementById("backTo3Btn").addEventListener("click", () => goToStep(3));
+
+document.getElementById("toStep4Btn").addEventListener("click", () => {
+  populateFinalPreview();
+  goToStep(4);
+});
+
+document.getElementById("startOverBtn").addEventListener("click", () => {
+  frameTree = null;
+  textLayers = [];
+  layerRoles = {};
+  generatedCopy = null;
+  generatedVariants = [];
+  document.getElementById("frameInfo").classList.add("hidden");
+  document.getElementById("frameStatus").classList.add("hidden");
+  document.getElementById("copyPreview").classList.add("hidden");
+  document.getElementById("generatePlaceholder").classList.remove("hidden");
+  document.getElementById("toStep2Btn").disabled = true;
+  document.getElementById("toStep4Btn").disabled = true;
+  hide("applyStatus");
+  goToStep(1);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Read Frame
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById("readFrameBtn").addEventListener("click", () => {
+  showStatus("frameStatus", "info", "Reading selection…");
+  postToPlugin({ type: "read-selection" });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Flatten tree → collect TEXT nodes
+// ─────────────────────────────────────────────────────────────────────────────
+function flattenTextNodes(node, list) {
+  if (node.type === "TEXT") list.push(node);
+  if (node.children) node.children.forEach(c => flattenTextNodes(c, list));
+  return list;
+}
+
+// Guess the role of a text layer based on size/name heuristics
+function guessRole(layers) {
+  if (!layers.length) return {};
+  const roles = {};
+
+  // Sort by font size desc
+  const sorted = [...layers].sort((a, b) => (b.fontSize || 0) - (a.fontSize || 0));
+
+  // Heuristic: largest text without "logo"/"brand" name = headline
+  // Second largest = subheadline; small single-word = CTA
+  const ctaKeywords = /^(apply|learn|join|start|sign up|get started|see more|explore)/i;
+  const logoKeywords = /logo|brand|wordmark|outlier/i;
+
+  let headlineAssigned = false;
+  let subAssigned = false;
+
+  for (const l of sorted) {
+    if (logoKeywords.test(l.name) || logoKeywords.test(l.characters || "")) {
+      roles[l.id] = "other";
+    } else if (ctaKeywords.test((l.characters || "").trim())) {
+      roles[l.id] = "cta";
+    } else if (!headlineAssigned) {
+      roles[l.id] = "headline";
+      headlineAssigned = true;
+    } else if (!subAssigned) {
+      roles[l.id] = "sub";
+      subAssigned = true;
+    } else {
+      roles[l.id] = "other";
+    }
+  }
+  return roles;
+}
+
+function renderLayerList(layers, roles) {
+  const el = document.getElementById("layerList");
+  el.innerHTML = "";
+  layers.forEach(l => {
+    const role = roles[l.id] || "other";
+    const item = document.createElement("div");
+    item.className = "layer-item";
+    item.innerHTML = `
+      <span class="layer-role role-${role}">${role}</span>
+      <span class="layer-text" title="${esc(l.characters || '')}">${esc(l.characters || "(empty)")}</span>
+      <span style="color:var(--muted); font-size:10px; white-space:nowrap;">${l.fontSize || "?"}px</span>
+    `;
+    el.appendChild(item);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Claude API call
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById("generateBtn").addEventListener("click", generateCopy);
+document.getElementById("regenBtn").addEventListener("click", () => {
+  document.getElementById("copyPreview").classList.add("hidden");
+  document.getElementById("generatePlaceholder").classList.remove("hidden");
+  document.getElementById("toStep4Btn").disabled = true;
+  generateCopy();
+});
+
+async function generateCopy() {
+  const apiKey = document.getElementById("apiKey").value.trim();
+  if (!apiKey) {
+    showStatus("generateStatus", "error", "Enter your Claude API key in Step 1.");
+    return;
+  }
+  if (!textLayers.length) {
+    showStatus("generateStatus", "error", "No text layers found in the frame.");
+    return;
+  }
+
+  const primary    = document.getElementById("tgPrimary").value.trim();
+  const secondary  = document.getElementById("tgSecondary").value.trim();
+  const region     = document.getElementById("tgRegion").value.trim();
+  const experience = document.getElementById("tgExperience").value;
+  const context    = document.getElementById("tgContext").value.trim();
+
+  if (!primary) {
+    showStatus("generateStatus", "warn", "Please fill in the Primary Audience field.");
+    return;
+  }
+
+  // Build layer summary for Claude
+  const layerSummary = textLayers.map(l => ({
+    id: l.id,
+    name: l.name,
+    text: l.characters || "",
+    fontSize: l.fontSize || 14,
+    x: Math.round(l.x || 0),
+    y: Math.round(l.y || 0),
+    width: Math.round(l.width || 0),
+    height: Math.round(l.height || 0),
+    inferredRole: layerRoles[l.id] || "other",
+  }));
+
+  const prompt = buildClaudePrompt(layerSummary, {
+    primary, secondary, region, experience, context
+  });
+
+  // Show loading state
+  const btn = document.getElementById("generateBtn");
+  btn.innerHTML = '<div class="spinner"></div> Generating…';
+  btn.disabled = true;
+  hide("generateStatus");
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1024,
+        messages: [{ role: "user", content: prompt }],
+      }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `API error ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const rawText = data.content?.[0]?.text || "";
+
+    // Extract JSON from response
+    const jsonMatch = rawText.match(/```json\s*([\s\S]*?)\s*```/) ||
+                      rawText.match(/(\{[\s\S]*\})/);
+    if (!jsonMatch) throw new Error("No JSON found in Claude response.");
+
+    const parsed = JSON.parse(jsonMatch[1]);
+    const tgCategory = classifyTG(primary, secondary, context);
+    const rawVariants = parsed.variants || [];
+    if (!rawVariants.length) throw new Error("No variants returned by Claude.");
+
+    generatedVariants = rawVariants.map(v => ({
+      audienceLabel: parsed.audienceLabel || primary,
+      tgCategory,
+      angle:        v.angle      || "A",
+      angleLabel:   v.angleLabel || "Variant",
+      headline:     v.headline   || "",
+      sub:          v.subheadline || v.sub || "",
+      cta:          v.cta        || "Apply Now",
+      layerUpdates: v.layerUpdates || {},
+    }));
+    generatedCopy = generatedVariants[0]; // backward compat
+
+    showCopyPreview(generatedVariants);
+    document.getElementById("toStep4Btn").disabled = false;
+  } catch (e) {
+    showStatus("generateStatus", "error", "Error: " + e.message);
+  } finally {
+    btn.innerHTML = "✦ &nbsp;Generate with Claude";
+    btn.disabled = false;
+  }
+}
+
+function buildClaudePrompt(layers, tg) {
+  return `You are generating 3 A/B test ad copy variants for Outlier AI using a creative brief approach.
+
+## PRODUCT
+**Outlier AI** — a platform where domain experts earn money doing flexible, remote AI training tasks (reviewing, rating, and creating content that trains AI models in their field of expertise).
+
+## CREATIVE BRIEF: TARGET AUDIENCE
+- Primary: ${tg.primary}
+- Secondary Skill: ${tg.secondary || "N/A"}
+- Region: ${tg.region || "Global"}
+- Experience: ${tg.experience || "Any"}
+- Context: ${tg.context || "None"}
+
+## TEXT LAYERS IN THE AD FRAME
+${JSON.stringify(layers, null, 2)}
+
+## 3 COPY ANGLES (one per variant)
+**Variant A — Expertise Hook**: Lead with the audience's domain expertise being specifically sought. They feel seen and valued as professionals.
+**Variant B — Earnings Hook**: Lead with the financial opportunity. Concrete earnings, direct value.
+**Variant C — Flexibility Hook**: Lead with remote/flexible lifestyle fit. Low friction, easy entry point.
+
+## RULES (apply to all variants)
+1. AUDIENCE LABEL: 2–4 words the audience self-identifies with. Keep domain nouns and tech tools. Drop generics like "expert", "professional".
+
+2. HEADLINE: Each variant must have a DISTINCT hook matching its angle. Bold the audience label with **double asterisks**. Keep under 100 characters.
+
+3. SUBHEADLINE: One punchy value statement. Bold exactly one key phrase with **double asterisks**.
+   - Preserve exact pay rates/numbers from the original layers — do NOT invent or change numbers
+   - Keep under 65 characters
+
+4. CTA: One of: "Apply Now" / "Start Earning" / "Join Outlier" / "Learn More" — each variant can differ
+
+5. LAYER UPDATES: Only update layers with role "headline", "sub", or "cta". Skip "other" layers (logos, brand).
+
+6. TONE: Professional, opportunity-focused, respects expertise. No hype.
+
+Return ONLY valid JSON wrapped in \`\`\`json ... \`\`\`:
+\`\`\`json
+{
+  "audienceLabel": "...",
+  "variants": [
+    {
+      "angle": "A",
+      "angleLabel": "Expertise Hook",
+      "headline": "...",
+      "subheadline": "...",
+      "cta": "...",
+      "layerUpdates": {"[layerId]": "new text"}
+    },
+    {
+      "angle": "B",
+      "angleLabel": "Earnings Hook",
+      "headline": "...",
+      "subheadline": "...",
+      "cta": "...",
+      "layerUpdates": {"[layerId]": "new text"}
+    },
+    {
+      "angle": "C",
+      "angleLabel": "Flexibility Hook",
+      "headline": "...",
+      "subheadline": "...",
+      "cta": "...",
+      "layerUpdates": {"[layerId]": "new text"}
+    }
+  ]
+}
+\`\`\``;
+}
+
+// Classify TG into a design category based on keywords
+function classifyTG(primary, secondary, context) {
+  var text = (primary + " " + secondary + " " + context).toLowerCase();
+  if (/\b(data|sql|analyst|analytics|tableau|snowflake|bigquery|looker|power bi|excel|dashboard|spreadsheet)\b/.test(text)) return "DATA_ANALYST";
+  if (/\b(ml|machine learning|deep learning|pytorch|tensorflow|llm|nlp|neural|ai model|research scientist)\b/.test(text)) return "ML_ENGINEER";
+  if (/\b(doctor|physician|radiolog|clinical|nurse|medical|health|pharma|biotech|dentist|surgeon)\b/.test(text)) return "MEDICAL";
+  if (/\b(hindi|urdu|lingui|translat|spanish|french|german|arabic|japanese|korean|chinese|portuguese|italian|language)\b/.test(text)) return "LANGUAGE";
+  if (/\b(software|engineer|developer|backend|frontend|fullstack|swe|devops|cloud|aws|python|java|react|node)\b/.test(text)) return "SOFTWARE_ENGINEER";
+  return "GENERAL";
+}
+
+function mdToHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+}
+
+function showCopyPreview(variants) {
+  document.getElementById("generatePlaceholder").classList.add("hidden");
+  document.getElementById("copyPreview").classList.remove("hidden");
+  document.getElementById("audienceBadge").textContent = variants[0]?.audienceLabel || "—";
+
+  document.getElementById("variantCards").innerHTML = variants.map(v => `
+    <div class="variant-card">
+      <div class="variant-card-header">
+        <span class="variant-badge">${esc(v.angle)}</span>
+        <span class="variant-angle">${esc(v.angleLabel)}</span>
+      </div>
+      <div class="variant-copy">
+        <div class="variant-line headline">${mdToHtml(v.headline)}</div>
+        <div class="variant-line sub">${mdToHtml(v.sub)}</div>
+        <div class="variant-cta">${esc(v.cta)}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function populateFinalPreview() {
+  if (!generatedVariants.length) return;
+  document.getElementById("finalAudience").textContent = generatedVariants[0].audienceLabel || "—";
+  document.getElementById("finalVariantsSummary").innerHTML = generatedVariants.map((v, i) => `
+    <div style="margin-bottom:${i < generatedVariants.length - 1 ? "8px" : "0"};">
+      <div class="preview-label">${esc(v.angle)} · ${esc(v.angleLabel)}</div>
+      <div class="preview-text" style="font-size:11px;">${mdToHtml(v.headline)}</div>
+    </div>
+    ${i < generatedVariants.length - 1 ? '<div class="divider"></div>' : ""}
+  `).join("");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Apply to Figma
+// ─────────────────────────────────────────────────────────────────────────────
+document.getElementById("applyBtn").addEventListener("click", applyToFigma);
+
+function applyToFigma() {
+  if (!generatedVariants.length || !frameTree) return;
+
+  const headlineId = Object.keys(layerRoles).find(id => layerRoles[id] === "headline");
+  const subId      = Object.keys(layerRoles).find(id => layerRoles[id] === "sub");
+  const ctaId      = Object.keys(layerRoles).find(id => layerRoles[id] === "cta");
+
+  const variantsPayload = generatedVariants.map((v, i) => {
+    const updates = Object.assign({}, v.layerUpdates);
+    // Patch by role as fallback if Claude's IDs don't match
+    if (headlineId && v.headline) updates[headlineId] = v.headline;
+    if (subId      && v.sub)      updates[subId]      = v.sub;
+    if (ctaId      && v.cta)      updates[ctaId]      = v.cta;
+    return {
+      textUpdates:  updates,
+      tgCategory:   v.tgCategory  || "GENERAL",
+      variantIndex: i,
+      variantLabel: v.angle + " · " + v.angleLabel,
+    };
+  });
+
+  const btn = document.getElementById("applyBtn");
+  btn.innerHTML = '<div class="spinner"></div> Pasting 3 variants…';
+  btn.disabled = true;
+  hide("applyStatus");
+
+  if (!variantsPayload.some(v => Object.keys(v.textUpdates).length)) {
+    showStatus("applyStatus", "error", "No text layers to update. Try regenerating.");
+    btn.innerHTML = "✓ &nbsp;Paste to Figma";
+    btn.disabled = false;
+    return;
+  }
+
+  postToPlugin({
+    type: "apply",
+    variants: variantsPayload,
+    label: generatedVariants[0].audienceLabel,
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Rewrite overflowing copy via Claude
+// ─────────────────────────────────────────────────────────────────────────────
+async function rewriteCopy(apiKey, ov) {
+  // ov: { currentText, boxWidth, boxHeight, fontSize, charBudget, originalText }
+  const prompt = `You are rewriting a LinkedIn ad creative for Outlier AI.
+
+The text box is ${ov.boxWidth}px wide × ${ov.boxHeight}px tall at ${ov.fontSize}px font size.
+Character budget: ~${ov.charBudget} characters total (hard limit — must fit without overflow).
+
+Current copy (too long):
+"${ov.currentText}"
+
+Rules:
+1. Preserve the **bold audience label** exactly — it is the core message and must stay intact
+2. Rewrite the surrounding copy to be more concise — remove filler words, shorten the value proposition
+3. The final copy must be complete and grammatically correct — no ellipsis, no cutting mid-sentence
+4. Keep the intent: paid, remote, AI training opportunity
+5. Stay within ${ov.charBudget} characters (including spaces)
+6. Return ONLY the rewritten copy with **bold** markers, nothing else — no quotes, no explanation`;
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 256,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  });
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `API error ${resp.status}`);
+  }
+
+  const data = await resp.json();
+  return (data.content?.[0]?.text || ov.currentText).trim();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Plugin message handler
+// ─────────────────────────────────────────────────────────────────────────────
+window.onmessage = async (event) => {
+  const msg = event.data?.pluginMessage;
+  if (!msg) return;
+
+  if (msg.type === "frame-data") {
+    frameTree   = msg.tree;
+    textLayers  = flattenTextNodes(msg.tree, []);
+    layerRoles  = guessRole(textLayers);
+
+    document.getElementById("frameName").textContent = msg.name;
+    document.getElementById("frameMeta").textContent =
+      `${textLayers.length} text layer${textLayers.length !== 1 ? "s" : ""}`;
+
+    renderLayerList(textLayers, layerRoles);
+    document.getElementById("frameInfo").classList.remove("hidden");
+    showStatus("frameStatus", "success", "✓ Frame loaded");
+    document.getElementById("toStep2Btn").disabled = false;
+  }
+
+  // ── REWRITE OVERFLOWING COPY ─────────────────────────────────────────────
+  // ── LOAD SAVED API KEY ───────────────────────────────────────────────────
+  if (msg.type === "load-key") {
+    document.getElementById("apiKey").value = msg.key;
+    return;
+  }
+
+  if (msg.type === "needs-rewrite") {
+    const apiKey = document.getElementById("apiKey").value.trim();
+    const overflows = msg.overflows;
+
+    showStatus("applyStatus", "info",
+      `✦ ${overflows.length} layer${overflows.length > 1 ? "s" : ""} overflow — rewriting copy…`);
+
+    // 20s timeout — if Claude doesn't respond, send empty rewrites so plugin doesn't hang
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Rewrite timed out")), 20000)
+    );
+
+    try {
+      const rewrites = {};
+
+      for (const ov of overflows) {
+        const rewritten = await Promise.race([rewriteCopy(apiKey, ov), timeoutPromise]);
+        rewrites[ov.cloneNodeIdx] = rewritten;
+      }
+
+      postToPlugin({ type: "apply-rewrites", rewrites });
+    } catch (e) {
+      showStatus("applyStatus", "warn", e.message.includes("timed out")
+        ? "⚠ Rewrite timed out — applying copy as-is"
+        : "Rewrite failed: " + e.message);
+      postToPlugin({ type: "apply-rewrites", rewrites: {} });
+    }
+    return;
+  }
+
+  if (msg.type === "done") {
+    const btn = document.getElementById("applyBtn");
+    btn.innerHTML = "✓ &nbsp;Paste to Figma";
+    btn.disabled = false;
+
+    const count = msg.count || 1;
+    const detail = msg.failed > 0 ? ` (${msg.failed} layers skipped)` : "";
+    showStatus("applyStatus", "success",
+      `✓ ${count} variant${count > 1 ? "s" : ""} pasted to Figma${detail}`);
+  }
+
+  if (msg.type === "error") {
+    const statusId =
+      currentStep === 1 ? "frameStatus"    :
+      currentStep === 3 ? "generateStatus" : "applyStatus";
+
+    showStatus(statusId, "error", msg.message);
+
+    // Reset apply button if needed
+    if (currentStep === 4) {
+      const btn = document.getElementById("applyBtn");
+      btn.innerHTML = "✓ &nbsp;Paste to Figma";
+      btn.disabled = false;
+    }
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Utilities
+// ─────────────────────────────────────────────────────────────────────────────
+function postToPlugin(msg) {
+  parent.postMessage({ pluginMessage: msg }, "*");
+}
+
+function showStatus(id, type, text) {
+  const el = document.getElementById(id);
+  el.className = "status " + type;
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+
+function hide(id) {
+  document.getElementById(id).classList.add("hidden");
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────────────────────────────────────
+loadSaved();
+goToStep(1);
+</script>
+</body>
+</html>

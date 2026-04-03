@@ -1,0 +1,28 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="128" height="128" rx="24" fill="#111111"/>
+
+  <!-- Ad frame (outer) -->
+  <rect x="22" y="30" width="60" height="68" rx="6" stroke="#0D99FF" stroke-width="3" fill="none"/>
+
+  <!-- Text lines inside frame -->
+  <rect x="30" y="44" width="38" height="5" rx="2.5" fill="#0D99FF" opacity="0.9"/>
+  <rect x="30" y="55" width="28" height="4" rx="2" fill="white" opacity="0.4"/>
+  <rect x="30" y="65" width="32" height="4" rx="2" fill="white" opacity="0.4"/>
+
+  <!-- CTA button inside frame -->
+  <rect x="30" y="76" width="34" height="11" rx="5.5" fill="#0D99FF" opacity="0.85"/>
+  <rect x="35" y="79" width="24" height="4" rx="2" fill="white" opacity="0.9"/>
+
+  <!-- Arrow / transform indicator -->
+  <path d="M88 64 L100 64" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M97 59 L103 64 L97 69" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sparkle (AI) — top right -->
+  <path d="M108 28 L110.5 35 L108 42 L105.5 35 Z" fill="#0D99FF"/>
+  <path d="M101 35 L108 32.5 L115 35 L108 37.5 Z" fill="#0D99FF"/>
+
+  <!-- Small sparkle dot -->
+  <circle cx="116" cy="46" r="2" fill="#0D99FF" opacity="0.6"/>
+  <circle cx="100" cy="22" r="1.5" fill="#0D99FF" opacity="0.5"/>
+</svg>

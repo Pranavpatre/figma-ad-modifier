@@ -1,0 +1,17 @@
+{
+  "name": "Figma Ad Modifier",
+  "id": "1620881804151937458",
+  "documentAccess": "dynamic-page",
+  "api": "1.0.0",
+  "main": "code.js",
+  "capabilities": [],
+  "enableProposedApi": false,
+  "editorType": ["figma"],
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.anthropic.com"
+    ],
+    "reasoning": "Claude API for ad copy generation"
+  }
+}
