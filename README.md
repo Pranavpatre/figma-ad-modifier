@@ -34,7 +34,6 @@ Export-ready ad frames in Figma canvas
 
 - **Auto TG classification** — keyword-based regex maps cohort names to known TG profiles (ML_ENGINEER, MEDICAL, LEGAL, DATA_ANALYST, LANGUAGE, SOFTWARE_ENGINEER, GENERAL)
 - **3-angle copy system** — generates A/B/C variants in one shot; each angle has a distinct opener pattern (question / bold stat / lifestyle declaration)
-- **Outlier vocabulary enforcement** — Claude prompt bakes in the full prohibited/approved word list (job→task, compensation→payment, etc.)
 - **Figma frame cloning** — duplicates the base node 3× and positions variants side-by-side on the canvas
 - **TG-specific design** — applies color palettes and illustration variants matching the audience profile
 - **Bold text support** — `**bold**` markdown in Claude output is parsed and applied as Figma font weight ranges
@@ -118,22 +117,6 @@ The plugin automatically classifies the target group based on keywords in the au
 | LANGUAGE | translator, linguist, bilingual, native speaker, language |
 | SOFTWARE_ENGINEER | software engineer, developer, backend, frontend, full-stack, devops |
 | GENERAL | (catch-all) |
-
----
-
-## Vocabulary Rules
-
-All Claude-generated copy enforces Outlier's approved vocabulary:
-
-| Never Use | Always Use |
-|-----------|------------|
-| Job, role, position | Task, opportunity |
-| Compensation | Payment |
-| Required | Strongly encouraged |
-| Training, growth | Become familiar with project guidelines |
-| Bonus | Reward |
-| Interview | Screening |
-| Assign | Match |
 
 ---
 
